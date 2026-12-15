@@ -47,6 +47,12 @@ public class PawnGenerator_GeneratePawn
                 return;
             }
 
+            // Newborns get their kind from a parent, replacing it could change their race
+            if (request.AllowedDevelopmentalStages.Newborn())
+            {
+                return;
+            }
+
             float combatPower;
             FactionDef fd;
             PawnKindDef p_make;
@@ -65,7 +71,8 @@ public class PawnGenerator_GeneratePawn
                 {
                     foreach (var pawnGroupMaker in fd.pawnGroupMakers)
                     {
-                        var optionsplus = pawnGroupMaker.options;
+                        // Copied, since adding to the def's own list would make it grow with every pawn
+                        var optionsplus = new List<PawnGenOption>(pawnGroupMaker.options);
                         //miss traders.
                         optionsplus.AddRange(pawnGroupMaker.traders);
                         optionsplus.AddRange(pawnGroupMaker.guards);
@@ -97,6 +104,13 @@ public class PawnGenerator_GeneratePawn
 
 
             if (request.Faction != null && !request.KindDef.defName.ToLower().Contains("refugee"))
+            {
+                return;
+            }
+
+            // A modded kind was picked by its mod on purpose, so only replace kinds from the game and its DLCs
+            if (request.KindDef.modContentPack != null &&
+                !request.KindDef.modContentPack.PackageId.Contains("ludeon"))
             {
                 return;
             }
@@ -141,7 +155,7 @@ public class PawnGenerator_GeneratePawn
 
                 foreach (var pawnGroupMaker in fd.pawnGroupMakers)
                 {
-                    var optionsplus = pawnGroupMaker.options;
+                    var optionsplus = new List<PawnGenOption>(pawnGroupMaker.options);
                     //miss traders.
                     optionsplus.AddRange(pawnGroupMaker.traders);
                     optionsplus.AddRange(pawnGroupMaker.guards);
