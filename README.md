@@ -50,4 +50,4 @@ If you are proficient in C# and are interested, please contact me on the rimworl
 
  
 
-[![Image](https://img.shields.io/github/v/release/emipa606/RealFactionGuest?label=latest%20version&style=plastic&color=9f1111&labelColor=black)](https://steamcommunity.com/sharedfiles/filedetails/changelog/2886929245) | 1.6, Mod, 1.5, 1.2, 1.3, 1.4
+[![Image](https://img.shields.io/github/v/release/emipa606/RealFactionGuest?label=latest%20version&style=plastic&color=9f1111&labelColor=black)](https://steamcommunity.com/sharedfiles/filedetails/changelog/2886929245) | alien races, mod compatibility

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -7,7 +8,7 @@ using Verse;
 namespace raceQuestPawn;
 
 [HarmonyPatch(typeof(PawnGenerator), nameof(PawnGenerator.GeneratePawn), typeof(PawnGenerationRequest))]
-public class PawnGenerator_GeneratePawn
+public static class PawnGenerator_GeneratePawn
 {
     [HarmonyPriority(1000)]
     public static void Prefix(ref PawnGenerationRequest request)
@@ -72,16 +73,16 @@ public class PawnGenerator_GeneratePawn
                     foreach (var pawnGroupMaker in fd.pawnGroupMakers)
                     {
                         // Copied, since adding to the def's own list would make it grow with every pawn
-                        var optionsplus = new List<PawnGenOption>(pawnGroupMaker.options);
+                        List<PawnGenOption> optionsplus =
+                        [
+                            .. pawnGroupMaker.options,
+                            .. pawnGroupMaker.traders,
+                            .. pawnGroupMaker.guards
+                        ];
                         //miss traders.
-                        optionsplus.AddRange(pawnGroupMaker.traders);
-                        optionsplus.AddRange(pawnGroupMaker.guards);
-                        foreach (var pawnGenOption in optionsplus)
+                        foreach (var kind in optionsplus.Where(p => !allPawnKinds.Contains(p.kind)).Select(p => p.kind))
                         {
-                            if (!allPawnKinds.Contains(pawnGenOption.kind))
-                            {
-                                allPawnKinds.Add(pawnGenOption.kind);
-                            }
+                            allPawnKinds.Add(kind);
                         }
                     }
                 }
@@ -155,21 +156,20 @@ public class PawnGenerator_GeneratePawn
 
                 foreach (var pawnGroupMaker in fd.pawnGroupMakers)
                 {
-                    var optionsplus = new List<PawnGenOption>(pawnGroupMaker.options);
+                    List<PawnGenOption> optionsplus =
+                    [
+                        .. pawnGroupMaker.options,
+                        .. pawnGroupMaker.traders,
+                        .. pawnGroupMaker.guards
+                    ];
                     //miss traders.
-                    optionsplus.AddRange(pawnGroupMaker.traders);
-                    optionsplus.AddRange(pawnGroupMaker.guards);
-                    foreach (var pawnGenOption in optionsplus)
+                    foreach (var kind in optionsplus.Where(p =>
+                                 !allPawnKinds.Contains(p.kind) && (p.kind.RaceProps == null ||
+                                                                    p.kind.RaceProps.intelligence ==
+                                                                    Intelligence.Humanlike ||
+                                                                    p.kind.RaceProps.Humanlike)).Select(p => p.kind))
                     {
-                        if (allPawnKinds.Contains(pawnGenOption.kind) ||
-                            pawnGenOption.kind.RaceProps != null &&
-                            pawnGenOption.kind.RaceProps.intelligence != Intelligence.Humanlike &&
-                            !pawnGenOption.kind.RaceProps.Humanlike)
-                        {
-                            continue;
-                        }
-
-                        allPawnKinds.Add(pawnGenOption.kind);
+                        allPawnKinds.Add(kind);
                     }
                 }
             }
